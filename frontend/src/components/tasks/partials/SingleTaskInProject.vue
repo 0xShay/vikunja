@@ -36,7 +36,7 @@
 				class="tasktext"
 			>
 				<span>
-					<RouterLink
+					<!-- <RouterLink
 						v-if="showProject && typeof project !== 'undefined'"
 						v-tooltip="$t('task.detail.belongsToProject', {project: project.title})"
 						:to="{ name: 'project.index', params: { projectId: task.project_id } }"
@@ -45,18 +45,19 @@
 						@click.stop
 					>
 						{{ project.title }}
-					</RouterLink>
+					</RouterLink> -->
+
+					<span v-if="showProject" class="task-identifier has-text-grey">{{ getTaskIdentifier(task) }}</span>
 
 					<ColorBubble
 						v-if="task.hex_color !== ''"
 						:color="getHexColor(task.hex_color)"
-						class="mie-1"
 					/>
 	
 					<PriorityLabel
 						:priority="task.priority ?? 0"
 						:done="task.done"
-						class="pis-2 mie-1"
+						class="pis-2 mie-2"
 					/>
 
 					<TaskGlanceTooltip :task="task">
@@ -216,6 +217,7 @@ const subtaskTreeKey: InjectionKey<{expandedTaskIds: Set<number>, depth: number}
 </script>
 
 <script setup lang="ts">
+import {getTaskIdentifier} from '@/helpers/task'
 import {ref, watch, onMounted, onBeforeUnmount, computed, inject, provide} from 'vue'
 import {useI18n} from 'vue-i18n'
 
