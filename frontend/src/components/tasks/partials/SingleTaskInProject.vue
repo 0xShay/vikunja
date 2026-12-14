@@ -2,6 +2,7 @@
 	<div
 		:data-task-id="task.id"
 		:data-project-id="task.project_id"
+		:class="{'is-tabular-row': tabular}"
 	>
 		<div
 			ref="taskRoot"
@@ -14,7 +15,7 @@
 		>
 			<span
 				v-tooltip="!canMarkAsDone ? $t('task.readOnlyCheckbox') : ''"
-				class="is-inline-flex is-align-items-center"
+				class="task-checkbox is-inline-flex is-align-items-center"
 			>
 				<FancyCheckbox
 					:model-value="task.done ?? false"
@@ -28,36 +29,46 @@
 			<ColorBubble
 				v-if="!showProjectSeparately && projectColor !== '' && currentProject?.id !== task.project_id"
 				:color="projectColor"
-				class="mie-1"
+				class="project-color mie-1"
 			/>
+
+			<template v-if="tabular">
+				<span
+					v-if="showProject"
+					class="task-identifier has-text-grey pis-2 mie-2"
+				>
+					{{ getTaskIdentifier(task) }}
+				</span>
+				<PriorityLabel
+					:priority="task.priority ?? 0"
+					:done="task.done"
+					class="mie-2"
+				/>
+			</template>
 
 			<div
 				:class="{ 'done': task.done, 'show-project': showProject && project}"
 				class="tasktext"
 			>
 				<span>
-					<!-- <RouterLink
-						v-if="showProject && typeof project !== 'undefined'"
-						v-tooltip="$t('task.detail.belongsToProject', {project: project.title})"
-						:to="{ name: 'project.index', params: { projectId: task.project_id } }"
-						class="task-project mie-1"
-						:class="{'mie-2': task.hex_color !== ''}"
-						@click.stop
+					<span
+						v-if="showProject && !tabular"
+						class="task-identifier has-text-grey pis-2 mie-2"
 					>
-						{{ project.title }}
-					</RouterLink> -->
-
-					<span v-if="showProject" class="task-identifier has-text-grey">{{ getTaskIdentifier(task) }}</span>
+						{{ getTaskIdentifier(task) }}
+					</span>
 
 					<ColorBubble
 						v-if="task.hex_color !== ''"
 						:color="getHexColor(task.hex_color)"
+						:class="{'mie-1': tabular}"
 					/>
-	
+
 					<PriorityLabel
+						v-if="!tabular"
 						:priority="task.priority ?? 0"
 						:done="task.done"
-						class="pis-2 mie-2"
+						class="mie-2"
 					/>
 
 					<TaskGlanceTooltip :task="task">
@@ -260,12 +271,15 @@ const props = withDefaults(defineProps<{
 	disabled?: boolean,
 	canMarkAsDone?: boolean,
 	allTasks?: ITask[],
+	// Lays the row out on the parent's grid columns, see .is-tabular-row. The parent must define the named grid lines.
+	tabular?: boolean,
 }>(), {
 	isArchived: false,
 	showProject: false,
 	disabled: false,
 	canMarkAsDone: true,
 	allTasks: () => [],
+	tabular: false,
 })
 
 const emit = defineEmits<{
@@ -639,6 +653,55 @@ defineExpose({
 
 .subtask-nested {
 	margin-inline-start: 1.75rem;
+}
+
+// Rows share the column tracks of the parent grid through subgrid, so the cells align across rows.
+// The parent defines these named lines: checkbox, project-color, identifier, priority, content, progress, favorite.
+.is-tabular-row {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: subgrid;
+
+	> .task {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+
+		> * {
+			grid-row: 1;
+		}
+
+		> .task-checkbox {
+			grid-column: checkbox;
+		}
+
+		> .project-color {
+			grid-column: project-color;
+		}
+
+		> .task-identifier {
+			grid-column: identifier;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		> .priority-label {
+			grid-column: priority;
+			white-space: nowrap;
+		}
+
+		> .tasktext {
+			grid-column: content;
+		}
+
+		> .progress-bar {
+			grid-column: progress;
+		}
+
+		> .favorite {
+			grid-column: favorite;
+		}
+	}
 }
 
 :deep(.popup) {

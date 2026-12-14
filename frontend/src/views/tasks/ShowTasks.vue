@@ -85,13 +85,14 @@
 			:has-content="false"
 			:loading="loading"
 		>
-			<ul class="p-2 tasks">
+			<ul class="p-2 tasks is-tabular">
 				<li
 					v-for="task in tasks"
 					:key="task.id"
 				>
 					<SingleTaskInProject
 						:show-project="true"
+						:tabular="true"
 						:the-task="task"
 						:can-mark-as-done="(projectList.projects[task.project_id]?.max_permission ?? 0) > PERMISSIONS.READ"
 						@taskUpdated="updateTasks"
@@ -322,6 +323,25 @@ watchEffect(() => setTitle(pageTitle.value))
 .tasks {
 	list-style: none;
 	margin: 0;
+}
+
+// Column tracks for the rows of SingleTaskInProject in tabular mode. Each row uses subgrid on these tracks.
+.tasks.is-tabular {
+	display: grid;
+	grid-template-columns:
+		[checkbox] auto
+		[project-color] auto
+		[identifier] max-content
+		[priority] max-content
+		[content] minmax(0, 1fr)
+		[progress] auto
+		[favorite] auto;
+
+	> li {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+	}
 }
 
 .show-tasks-options {
